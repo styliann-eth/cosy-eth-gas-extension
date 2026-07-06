@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cosy Eth Gas</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main class="card" aria-live="polite">
+    <button id="refresh" class="refresh" type="button" title="Refresh now" aria-label="Refresh gas price"><span class="refresh-icon" aria-hidden="true">↻</span></button>
+
+    <section class="hero">
+      <div class="brand">
+        <img src="icons/popup-logo.png" alt="Cosy Eth Gas logo" class="brand-logo">
+        <div class="brand-title">Cosy Eth Gas</div>
+      </div>
+      <h1><span id="gas">—</span><span class="unit"> gwei</span></h1>
+    </section>
+
+    <div class="meta">
+      <div class="meta-row">
+        <span>Source</span>
+        <strong id="source">PublicNode</strong>
+      </div>
+      <div class="meta-row">
+        <span>Updated</span>
+        <strong id="updated">—</strong>
+      </div>
+    </div>
+
+    <a class="footer-link" href="https://niceandcosy.xyz/" target="_blank" rel="noopener noreferrer">
+      Manage your crypto on Nice and Cosy <span aria-hidden="true">↗</span>
+    </a>
+
+    <p id="status" class="status" hidden></p>
+  </main>
+  <script src="popup.js"></script>
+</body>
+</html>

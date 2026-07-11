@@ -1,10 +1,14 @@
 {
   "manifest_version": 3,
   "name": "Cosy Eth Gas",
-  "version": "1.5.1",
+  "version": "1.5.2",
   "description": "Lightweight Ethereum mainnet gas tracker for Chromium browsers.",
-  "permissions": ["alarms"],
-  "host_permissions": ["https://ethereum-rpc.publicnode.com/*", "https://eth.llamarpc.com/*"],
+  "permissions": ["alarms", "storage"],
+  "host_permissions": [
+    "https://ethereum-rpc.publicnode.com/*",
+    "https://eth.llamarpc.com/*",
+    "https://api.coinbase.com/*"
+  ],
   "background": {
     "service_worker": "background.js"
   },

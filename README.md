@@ -9,25 +9,25 @@ Public GitHub: https://github.com/styliann-eth/cosy-eth-gas-extension
 - CTA text: `Manage your crypto on Nice and Cosy`
 - tooltip/title: `Cosy Eth Gas`
 - same lightweight functionality: one `eth_gasPrice` call to PublicNode every 30 seconds, with LlamaRPC as a fallback
+- USD transaction cost estimates use one cached Coinbase ETH/USD spot price check per hour
 
 ## Chrome Web Store description
 
-Cosy Eth Gas is a lightweight Ethereum mainnet gas tracker for Chromium browsers.
+Cosy Eth Gas is a lightweight Ethereum gas tracker for Chromium browsers.
 
-It shows the current gas price directly on the pinned browser toolbar icon, with a cleaner one-decimal view in the popup.
+It shows the current Ethereum mainnet gas price directly on the pinned browser toolbar icon, with a cleaner one-decimal view in the popup.
 
-The extension is intentionally minimal. It does not connect to your wallet, inject content scripts, read page contents, access browsing history, or use analytics.
+The extension is intentionally minimal: no wallet connection, no content scripts, no page injection, no browsing history access, no analytics, and no tracking.
 
-Cosy Eth Gas fetches `eth_gasPrice` from PublicNode every 30 seconds and can fall back to LlamaRPC if the primary public RPC endpoint is unavailable. Chrome's alarms API is used only to schedule lightweight refreshes.
-
-The source code is public on GitHub:
-https://github.com/styliann-eth/cosy-eth-gas-extension
+Cosy Eth Gas fetches `eth_gasPrice` from PublicNode every 30 seconds and uses Chrome's alarms API only to schedule lightweight refreshes. USD cost estimates use a cached ETH/USD spot price that refreshes at most once per hour.
 
 Features:
 
 - Whole-gwei gas badge in the toolbar
 - One-decimal gas display in the popup
-- PublicNode primary data source with LlamaRPC fallback
+- USD estimates for common Ethereum transaction costs
+- PublicNode gas data source
+- Hourly Coinbase ETH/USD spot price for USD estimates
 - Nice and Cosy design
 - No wallet permissions
 - No page access

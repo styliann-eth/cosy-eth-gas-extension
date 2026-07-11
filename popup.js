@@ -5,6 +5,22 @@ const sourceEl = document.getElementById('source');
 const updatedEl = document.getElementById('updated');
 const statusEl = document.getElementById('status');
 const refreshBtn = document.getElementById('refresh');
+const costEls = Object.fromEntries(
+  [...document.querySelectorAll('[data-cost]')].map((el) => [el.dataset.cost, el])
+);
+
+const TYPICAL_TX_GAS = Object.freeze({
+  'eth-transfer': 21_000,
+  'erc20-transfer': 65_000,
+  'uniswap-v4-swap': 150_000,
+  'morpho-deposit': 165_000
+});
+const USD_FORMATTER = new Intl.NumberFormat('en-US', {
+  style: 'currency',
+  currency: 'USD',
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2
+});
 
 refreshBtn.addEventListener('click', () => {
   void refreshGas();
@@ -43,6 +59,30 @@ function renderSnapshot(snapshot) {
   updatedEl.textContent = snapshot.updatedAtIso
     ? formatDisplayDate(snapshot.updatedAtIso)
     : '—';
+  renderTypicalCosts(snapshot.gasGwei, snapshot.ethUsdPrice);
+}
+
+function renderTypicalCosts(gasGwei, ethUsdPrice) {
+  for (const [key, gasUnits] of Object.entries(TYPICAL_TX_GAS)) {
+    const costEl = costEls[key];
+    if (!costEl) continue;
+
+    costEl.textContent = formatUsdCost(gasGwei, gasUnits, ethUsdPrice);
+  }
+}
+
+function formatUsdCost(gasGwei, gasUnits, ethUsdPrice) {
+  if (!Number.isFinite(gasGwei) || gasGwei < 0) return '—';
+  if (!Number.isFinite(ethUsdPrice) || ethUsdPrice <= 0) return '—';
+
+  const ethCost = gasGwei * gasUnits / 1_000_000_000;
+  const usdCost = ethCost * ethUsdPrice;
+
+  if (usdCost > 0 && usdCost < 0.01) {
+    return '<$0.01';
+  }
+
+  return USD_FORMATTER.format(usdCost);
 }
 
 function formatDisplayDate(isoString) {

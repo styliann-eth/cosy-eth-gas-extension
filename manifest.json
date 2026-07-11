@@ -1,14 +1,10 @@
 {
   "manifest_version": 3,
   "name": "Cosy Eth Gas",
-  "version": "1.5.0",
-  "description": "Ultra-light Ethereum gas badge styled to match Nice and Cosy.",
-  "permissions": [
-    "alarms"
-  ],
-  "host_permissions": [
-    "https://ethereum-rpc.publicnode.com/*"
-  ],
+  "version": "1.5.1",
+  "description": "Lightweight Ethereum mainnet gas tracker for Chromium browsers.",
+  "permissions": ["alarms"],
+  "host_permissions": ["https://ethereum-rpc.publicnode.com/*", "https://eth.llamarpc.com/*"],
   "background": {
     "service_worker": "background.js"
   },

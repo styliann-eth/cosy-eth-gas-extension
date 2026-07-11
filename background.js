@@ -1,13 +1,14 @@
 'use strict';
 
 const CONFIG = Object.freeze({
-  rpcUrl: 'https://ethereum-rpc.publicnode.com',
-  source: 'PublicNode',
+  rpcEndpoints: [
+    { url: 'https://ethereum-rpc.publicnode.com', source: 'PublicNode' },
+    { url: 'https://eth.llamarpc.com', source: 'LlamaRPC' }
+  ],
   refreshSeconds: 30,
   requestTimeoutMs: 8000,
   badgeBackgroundColor: '#E79A36',
   badgeTextColor: '#16110E',
-  badgeErrorBackgroundColor: '#B42318',
   title: 'Cosy Eth Gas'
 });
 
@@ -61,6 +62,7 @@ function configureBadge() {
   if (chrome.action.setBadgeTextColor) {
     chrome.action.setBadgeTextColor({ color: CONFIG.badgeTextColor });
   }
+  chrome.action.setBadgeText({ text: '' });
 }
 
 function setActionTitle() {
@@ -78,13 +80,13 @@ async function refreshBadge() {
 
   inFlightRefresh = (async () => {
     try {
-      const gasGwei = await fetchGasPriceGwei();
+      const { gasGwei, source } = await fetchGasPriceGwei();
       const displayGas = formatOneDecimalGas(gasGwei);
       const updatedAtIso = new Date().toISOString();
       const snapshot = {
         gasGwei,
         displayGas,
-        source: CONFIG.source,
+        source,
         updatedAtIso
       };
 
@@ -97,11 +99,7 @@ async function refreshBadge() {
       setActionTitle();
       return snapshot;
     } catch (error) {
-      chrome.action.setBadgeBackgroundColor({ color: CONFIG.badgeErrorBackgroundColor });
-      if (chrome.action.setBadgeTextColor) {
-        chrome.action.setBadgeTextColor({ color: CONFIG.badgeTextColor });
-      }
-      chrome.action.setBadgeText({ text: 'ERR' });
+      clearGasBadge();
       setActionTitle();
       throw error;
     } finally {
@@ -113,11 +111,27 @@ async function refreshBadge() {
 }
 
 async function fetchGasPriceGwei() {
+  const errors = [];
+
+  for (const endpoint of CONFIG.rpcEndpoints) {
+    try {
+      const gasGwei = await fetchGasPriceGweiFromEndpoint(endpoint);
+      return { gasGwei, source: endpoint.source };
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      errors.push(`${endpoint.source}: ${message}`);
+    }
+  }
+
+  throw new Error(`All RPC endpoints failed (${errors.join('; ')})`);
+}
+
+async function fetchGasPriceGweiFromEndpoint(endpoint) {
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), CONFIG.requestTimeoutMs);
 
   try {
-    const response = await fetch(CONFIG.rpcUrl, {
+    const response = await fetch(endpoint.url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -143,7 +157,19 @@ async function fetchGasPriceGwei() {
       throw new Error('Unexpected RPC response');
     }
 
-    return hexWeiToGwei(json.result);
+    const gasGwei = hexWeiToGwei(json.result);
+
+    if (!Number.isFinite(gasGwei) || gasGwei < 0) {
+      throw new Error('Invalid gas price');
+    }
+
+    return gasGwei;
+  } catch (error) {
+    if (error?.name === 'AbortError') {
+      throw new Error('Request timed out');
+    }
+
+    throw error;
   } finally {
     clearTimeout(timeoutId);
   }
@@ -154,17 +180,25 @@ function hexWeiToGwei(hexWei) {
 }
 
 function formatOneDecimalGas(gwei) {
-  if (!Number.isFinite(gwei) || gwei < 0) return 'ERR';
+  if (!Number.isFinite(gwei) || gwei < 0) return '—';
   if (gwei < 0.1) return '<.1';
   if (gwei < 1000) return (Math.round(gwei * 10) / 10).toFixed(1);
   return '999+';
 }
 
 function formatBadgeGas(gwei) {
-  if (!Number.isFinite(gwei) || gwei < 0) return 'ERR';
+  if (!Number.isFinite(gwei) || gwei < 0) return '';
 
   // Toolbar badge: whole gwei only, to keep the pinned icon clean.
   // Popup keeps the one-decimal display via formatOneDecimalGas().
   if (gwei < 1000) return Math.round(gwei).toString();
   return '999+';
+}
+
+function clearGasBadge() {
+  chrome.action.setBadgeBackgroundColor({ color: CONFIG.badgeBackgroundColor });
+  if (chrome.action.setBadgeTextColor) {
+    chrome.action.setBadgeTextColor({ color: CONFIG.badgeTextColor });
+  }
+  chrome.action.setBadgeText({ text: '' });
 }
